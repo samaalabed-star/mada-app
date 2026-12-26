@@ -1,0 +1,108 @@
+<!DOCTYPE html>
+<html lang="ar" dir="rtl" data-theme="light">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <meta name="theme-color" content="#1769aa" />
+  <meta name="description" content="منصة مَدى — مكتبتك الرقمية المتكاملة لحفظ الروابط والصور والملاحظات، مع متجر للمنتجات الرقمية والخدمات ولوحة إدارة مرنة للجميع." />
+  <title>مَدى | مكتبتك الرقمية المتكاملة</title>
+  <link rel="manifest" href="./manifest.webmanifest" />
+  <link rel="icon" type="image/png" href="./icons/icon-192.png" />
+  <link rel="apple-touch-icon" href="./icons/icon-192.png" />
+  <link rel="preconnect" href="https://fonts.googleapis.com" />
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+  <link href="https://fonts.googleapis.com/css2?family=IBM+Plex+Sans+Arabic:wght@400;500;600;700&display=swap" rel="stylesheet" />
+  <link rel="stylesheet" href="./styles.css" />
+</head>
+<body>
+  <!-- Demo Role Switcher Bar (for testing Customer, Pro, Admin & Restricted Staff views) -->
+  <div class="mode-bar" role="region" aria-label="شريط تبديل العرض التجريبي">
+    <div class="mode-bar-info">
+      <span class="mode-bar-dot"></span>
+      <span id="modeBarText">النسخة التفاعلية المحلية — جاهزة للربط مع Supabase المجاني</span>
+    </div>
+    <div class="mode-switcher" id="modeSwitcher"></div>
+  </div>
+
+  <div class="sidebar-overlay" id="sidebarOverlay"></div>
+
+  <div class="app-shell">
+    <!-- Sidebar -->
+    <aside class="sidebar" id="sidebar" aria-label="القائمة الجانبية">
+      <div class="brand-box">
+        <div class="brand-logo">
+          <img src="./icons/icon-192.png" alt="شعار مَدى" />
+        </div>
+        <div class="brand-text">
+          <div class="brand-title" id="sidebarBrandName">مَدى</div>
+          <span id="sidebarBrandTag">مكتبتك الرقمية للجميع</span>
+        </div>
+      </div>
+
+      <div id="sidebarContent"></div>
+    </aside>
+
+    <!-- Main Area -->
+    <div class="main-area">
+      <header class="topbar">
+        <div class="topbar-right">
+          <button class="mobile-menu-btn" id="mobileMenuBtn" type="button" aria-label="فتح القائمة">☰</button>
+          <div class="search-wrap">
+            <span class="search-icon" aria-hidden="true">🔍</span>
+            <input id="globalSearch" type="search" placeholder="ابحث في المحتوى، المتجر، الخدمات..." autocomplete="off" />
+          </div>
+        </div>
+        <div class="topbar-actions">
+          <button class="btn-icon" id="themeToggleBtn" type="button" title="تبديل الوضع الليلي / النهاري" aria-label="تبديل المظهر">🌙</button>
+          <button class="btn-icon" id="notifBtn" type="button" title="الإشعارات والعروض" aria-label="الإشعارات">
+            <span>🔔</span>
+            <span class="notif-dot" id="notifBadge" style="display:none">0</span>
+          </button>
+          <button class="btn btn-secondary hide-mobile" id="installBtn" type="button">
+            <span>↧</span>
+            <span class="btn-label">تثبيت التطبيق</span>
+          </button>
+          <button class="btn btn-primary" id="topPrimaryBtn" type="button">
+            <span>＋</span>
+            <span class="btn-label">إضافة محتوى</span>
+          </button>
+        </div>
+      </header>
+
+      <main class="page-content" id="pageContent"></main>
+    </div>
+  </div>
+
+  <!-- Mobile Bottom Navigation -->
+  <nav class="mobile-nav" id="mobileNav" aria-label="التنقل السفلي"></nav>
+
+  <!-- Modal Container -->
+  <div class="modal-backdrop" id="modalBackdrop" role="dialog" aria-modal="true" aria-labelledby="modalTitle">
+    <div class="modal" id="modalBox">
+      <div class="modal-head">
+        <h3 id="modalTitle">عنوان</h3>
+        <button class="icon-mini-btn" id="modalCloseBtn" type="button" aria-label="إغلاق">✕</button>
+      </div>
+      <div class="modal-body" id="modalBody"></div>
+      <div class="modal-foot" id="modalFoot"></div>
+    </div>
+  </div>
+
+  <!-- Full-Screen Image Viewer -->
+  <div class="image-viewer" id="imageViewer" role="dialog" aria-modal="true" aria-label="عارض الصورة">
+    <div class="viewer-bar">
+      <strong id="viewerCaption">معاينة الصورة</strong>
+      <div style="display:flex;gap:8px">
+        <a id="viewerDownload" class="btn btn-secondary btn-sm" download="mada-image">⇩ تحميل</a>
+        <button id="viewerClose" class="btn btn-secondary btn-sm" type="button">✕ إغلاق</button>
+      </div>
+    </div>
+    <img id="viewerImg" alt="معاينة كاملة" />
+  </div>
+
+  <!-- Toasts -->
+  <div class="toast-container" id="toastContainer" aria-live="polite"></div>
+
+  <script src="./app.js"></script>
+</body>
+</html>
