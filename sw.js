@@ -1,8 +1,9 @@
-const CACHE_NAME = 'mada-platform-v2';
+const CACHE_NAME = 'mada-platform-v3';
 const APP_SHELL = [
   './',
   './index.html',
   './styles.css',
+  './shared-store.js',
   './app.js',
   './manifest.webmanifest',
   './icons/icon-192.png',
@@ -33,12 +34,12 @@ self.addEventListener('fetch', (event) => {
   const url = new URL(req.url);
   if (url.origin !== self.location.origin) return;
 
-  // Network-first for HTML navigations so updates & share_target params always stay fresh
+  // Always network-first for HTML pages (including /admin/)
   if (req.mode === 'navigate') {
     event.respondWith(
       fetch(req)
         .then((res) => {
-          if (res && res.ok) {
+          if (res && res.ok && !url.pathname.includes('/admin')) {
             const copy = res.clone();
             caches.open(CACHE_NAME).then((cache) => cache.put('./index.html', copy));
           }
@@ -49,7 +50,6 @@ self.addEventListener('fetch', (event) => {
     return;
   }
 
-  // Stale-while-revalidate for local static assets
   event.respondWith(
     caches.match(req).then((cached) => {
       const fetchPromise = fetch(req)

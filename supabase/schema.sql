@@ -265,3 +265,81 @@ on conflict (id) do nothing;
 -- 3) digital-products (خاص - Private): ملفات PDF والمنتجات الرقمية المباعة
 -- 4) public-covers    (عام - Public): صور أغلفة المتجر الرقمي
 -- ============================================================================
+
+-- ============================================================================
+-- جداول النظام المحاسبي الكامل (Accounting Module — Double-Entry)
+-- تتطلب صلاحية: manage_accounting
+-- ============================================================================
+
+create table if not exists public.acc_accounts (
+  code text primary key,
+  name text not null,
+  type text not null check (type in ('asset','liability','equity','revenue','expense')),
+  payment_method_id uuid references public.payment_methods(id) on delete set null,
+  is_system boolean not null default true,
+  created_at timestamptz not null default now()
+);
+
+create table if not exists public.acc_journal_entries (
+  id uuid primary key default gen_random_uuid(),
+  entry_no text not null unique,
+  entry_date timestamptz not null default now(),
+  description text not null,
+  reference text,
+  source text not null default 'manual' check (source in ('order','invoice','expense','commission','manual')),
+  created_by uuid references public.profiles(id),
+  created_at timestamptz not null default now()
+);
+
+create table if not exists public.acc_journal_lines (
+  id uuid primary key default gen_random_uuid(),
+  entry_id uuid not null references public.acc_journal_entries(id) on delete cascade,
+  account_code text not null references public.acc_accounts(code),
+  debit numeric(14,2) not null default 0 check (debit >= 0),
+  credit numeric(14,2) not null default 0 check (credit >= 0)
+);
+
+create table if not exists public.acc_invoices (
+  id uuid primary key default gen_random_uuid(),
+  invoice_no text not null unique,
+  order_id uuid references public.orders(id) on delete set null,
+  user_id uuid references public.profiles(id) on delete set null,
+  customer_name text not null,
+  kind text not null check (kind in ('plan','product','service')),
+  items jsonb not null default '[]'::jsonb,
+  subtotal numeric(14,2) not null default 0,
+  discount numeric(14,2) not null default 0,
+  tax numeric(14,2) not null default 0,
+  total numeric(14,2) not null default 0,
+  payment_method text,
+  reference_no text,
+  status text not null default 'paid' check (status in ('paid','unpaid','cancelled')),
+  issued_at timestamptz not null default now()
+);
+
+create table if not exists public.acc_commissions (
+  id uuid primary key default gen_random_uuid(),
+  staff_id uuid references public.profiles(id) on delete set null,
+  invoice_no text not null,
+  order_title text,
+  sale_amount numeric(14,2) not null default 0,
+  pct numeric(5,2) not null default 0,
+  amount numeric(14,2) not null default 0,
+  status text not null default 'pending' check (status in ('pending','paid')),
+  paid_from_account text references public.acc_accounts(code),
+  created_at timestamptz not null default now(),
+  paid_at timestamptz
+);
+
+alter table public.acc_accounts enable row level security;
+alter table public.acc_journal_entries enable row level security;
+alter table public.acc_journal_lines enable row level security;
+alter table public.acc_invoices enable row level security;
+alter table public.acc_commissions enable row level security;
+
+create policy "acc_accounts_admin" on public.acc_accounts for all using (public.has_permission('manage_accounting'));
+create policy "acc_je_admin" on public.acc_journal_entries for all using (public.has_permission('manage_accounting'));
+create policy "acc_lines_admin" on public.acc_journal_lines for all using (public.has_permission('manage_accounting'));
+create policy "acc_invoices_read" on public.acc_invoices for select using (user_id = auth.uid() or public.has_permission('manage_accounting'));
+create policy "acc_invoices_write" on public.acc_invoices for all using (public.has_permission('manage_accounting'));
+create policy "acc_comm_admin" on public.acc_commissions for all using (staff_id = auth.uid() or public.has_permission('manage_accounting'));
